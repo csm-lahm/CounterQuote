@@ -1,0 +1,38 @@
+# Click "Send Request" above each block in Visual Studio (or VS Code's REST Client).
+@host = http://localhost:5080
+
+### The price book
+GET {{host}}/api/catalog
+
+### The Stage 1 rectangle: a 10 ft run at 25½" depth, in quartz
+POST {{host}}/api/quotes/preview
+Content-Type: application/json
+
+{
+  "materialId": "quartz",
+  "pieces": [
+    { "lengthIn": 120, "depthIn": 25.5 }
+  ]
+}
+
+### A small vanity, which should get bumped up to the job minimum
+POST {{host}}/api/quotes/preview
+Content-Type: application/json
+
+{
+  "materialId": "granite",
+  "pieces": [
+    { "lengthIn": 36, "depthIn": 22 }
+  ]
+}
+
+### A material the price book doesn't have (see the TODO in Program.cs)
+POST {{host}}/api/quotes/preview
+Content-Type: application/json
+
+{
+  "materialId": "onyx",
+  "pieces": [
+    { "lengthIn": 120, "depthIn": 25.5 }
+  ]
+}

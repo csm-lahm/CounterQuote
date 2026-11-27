@@ -1,6 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/CounterQuote.Api/CounterQuote.Api.csproj" />
     <Project Path="src/CounterQuote.Core/CounterQuote.Core.csproj" />
   </Folder>
-  <Project Path="CounterQuote.csproj" />
 </Solution>

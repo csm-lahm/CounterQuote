@@ -1,0 +1,14 @@
+{
+  "materials": [
+    { "id": "laminate",      "name": "Laminate",      "pricePerSqFt": 30 },
+    { "id": "butcher-block", "name": "Butcher block", "pricePerSqFt": 55 },
+    { "id": "granite",       "name": "Granite",       "pricePerSqFt": 65 },
+    { "id": "quartz",        "name": "Quartz",        "pricePerSqFt": 75 },
+    { "id": "marble",        "name": "Marble",        "pricePerSqFt": 95 },
+    { "id": "quartzite",     "name": "Quartzite",     "pricePerSqFt": 105 }
+  ],
+  "wastePct": 0.10,
+  "templatingFee": 250,
+  "installPerSqFt": 15,
+  "jobMinimum": 1500
+}
