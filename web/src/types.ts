@@ -66,10 +66,14 @@ export interface Catalog {
   edgeProfiles: EdgeProfile[]
 }
 
+// Mirrors the C# QuoteUnit enum. Arrives as one of these four strings.
+export type QuoteUnit = 'SqFt' | 'LinFt' | 'Each' | 'None'
+
 export interface QuoteLine {
   key: string
   label: string
   quantity: number
+  unit: QuoteUnit
   amount: number
 }
 

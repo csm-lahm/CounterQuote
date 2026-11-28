@@ -10,7 +10,8 @@
   --color-paper: #F4F3EF;    /* warm off-white page background */
   --color-ink: #1C1C1A;      /* main text */
   --color-accent: #1F5FAD;   /* buttons, links */
-  --color-splash: #E8913A;   /* backsplash orange, used by the drawing later */
+  --color-splash: #E8913A;   /* backsplash orange */
+  --color-stone: #D9D5CC;    /* the countertop fill in the drawing */
 }
 
 body {

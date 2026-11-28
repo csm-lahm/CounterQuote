@@ -24,18 +24,21 @@ public static class PricingEngine
             Key: "material",
             Label: "Material",
             Quantity: netSqFt,
+            Unit: QuoteUnit.SqFt,
             Amount: RoundCents(netSqFt * (1m + catalog.WastePct) * catalog.FindMaterial(layout.MaterialId).PricePerSqFt)));
 
         lines.Add(new QuoteLine(
             Key: "templating",
             Label: "Templating",
             Quantity: layout.Pieces.Count() > 0 ? 1 : 0,
+            Unit: QuoteUnit.Each,
             Amount: RoundCents((layout.Pieces.Count() > 0 ? 1 : 0) * catalog.TemplatingFee)));
 
         lines.Add(new QuoteLine(
             Key: "install",
             Label: "Install",
             Quantity: netSqFt,
+            Unit: QuoteUnit.SqFt,
             Amount: RoundCents(catalog.InstallPerSqFt * netSqFt)));
 
         // Edges and splash are billed on EXPOSED length, not full side length: where two
@@ -79,6 +82,7 @@ public static class PricingEngine
                 Key: "edge",
                 Label: $"{edgeProfile.Name} Edge",
                 Quantity: (finishedIn / 12m),
+                Unit: QuoteUnit.LinFt,
                 Amount: RoundCents((finishedIn / 12m) * edgeProfile.PricePerLf)));
         }
 
@@ -88,6 +92,7 @@ public static class PricingEngine
                 Key: "splash",
                 Label: "Splash",
                 Quantity: (splashIn * layout.SplashHeightIn) / 144m,
+                Unit: QuoteUnit.SqFt,
                 Amount: RoundCents((splashIn * layout.SplashHeightIn) / 144m * catalog.FindMaterial(layout.MaterialId).PricePerSqFt)));
         }
 
@@ -97,6 +102,7 @@ public static class PricingEngine
                 Key: "sinks",
                 Label: "Sinks",
                 Quantity: sinkCount,
+                Unit: QuoteUnit.Each,
                 Amount: RoundCents(sinkCount * catalog.SinkFee)));
         }
 
@@ -106,6 +112,7 @@ public static class PricingEngine
                 Key: "cooktops",
                 Label: "Cooktops",
                 Quantity: cooktopCount,
+                Unit: QuoteUnit.Each,
                 Amount: RoundCents(cooktopCount * catalog.CooktopFee)));
         }
 
@@ -115,6 +122,7 @@ public static class PricingEngine
                 Key: "faucets",
                 Label: "Faucets",
                 Quantity: faucetCount,
+                Unit: QuoteUnit.Each,
                 Amount: RoundCents(faucetCount * catalog.FaucetHoleFee)));
         }
 
@@ -128,6 +136,7 @@ public static class PricingEngine
                 Key: "jobminimum",
                 Label: "Job Minimum",
                 Quantity: 1,
+                Unit: QuoteUnit.None,
                 Amount: RoundCents(adjustment)));
 
             total += adjustment;

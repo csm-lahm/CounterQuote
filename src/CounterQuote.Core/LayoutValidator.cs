@@ -75,9 +75,26 @@ public static class LayoutValidator
             // A sink base cabinet is typically 30–36" wide, so each sink or cooktop needs
             // about 30" of run. Five faucet holes is the realistic max: faucet, sprayer,
             // soap, air gap, filter.
-            if ((p.Cutouts.Sinks + p.Cutouts.Cooktops) * catalog.SinkCooktopMinLengthIn > p.LengthIn)
+            //
+            // Only check the fit when it can say something useful: there's at least one
+            // sink or cooktop, the length is valid (a bad length was already reported
+            // above), and no count is negative (reported below).
+            var sinks = p.Cutouts.Sinks;
+            var cooktops = p.Cutouts.Cooktops;
+            var lengthIsValid = p.LengthIn > 0 && p.LengthIn <= catalog.MaxSideLengthIn;
+            var countsAreValid = sinks >= 0 && cooktops >= 0;
+
+            if (sinks + cooktops > 0 && lengthIsValid && countsAreValid
+                && (sinks + cooktops) * catalog.SinkCooktopMinLengthIn > p.LengthIn)
             {
-                problems.Add($"{p.Name}: Cannot fit {p.Cutouts.Sinks} Sinks and {p.Cutouts.Cooktops} Cooktops in a Piece of length {p.LengthIn}");
+                // Name only the cutouts that exist: "2 sinks", "1 cooktop",
+                // or "1 sink and 1 cooktop".
+                var parts = new List<string>();
+                if (sinks > 0) parts.Add(Count(sinks, "sink"));
+                if (cooktops > 0) parts.Add(Count(cooktops, "cooktop"));
+
+                problems.Add($"{name}: {string.Join(" and ", parts)} won't fit in {p.LengthIn}\" " +
+                             $"(each needs about {catalog.SinkCooktopMinLengthIn}\").");
             }
 
             if (p.Cutouts.FaucetHoles > catalog.MaxFaucetHolesPerPiece)
@@ -108,4 +125,7 @@ public static class LayoutValidator
 
         return problems;
     }
+
+    /// <summary>"1 sink", "2 sinks": the count with a singular or plural noun.</summary>
+    private static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
 }

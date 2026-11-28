@@ -1,7 +1,7 @@
 // The typed API client: one small function per endpoint, like a typed HttpClient
 // wrapper in C#. Components call these and never deal with fetch or JSON directly.
 
-import type { Catalog, Layout, PriceBreakdown } from './types'
+import type { Catalog, Layout, PriceBreakdown, QuoteUnit } from './types'
 
 // Thrown for any non-2xx response. `problems` holds the validator's messages, so the
 // page can list them ("Island and Back run overlap.").
@@ -52,4 +52,23 @@ export function previewQuote(layout: Layout): Promise<PriceBreakdown> {
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 export function money(n: number): string {
   return usd.format(n)
+}
+
+// Up to 2 decimals, but no trailing zeros: 21.25 -> "21.25", 10 -> "10", 6.0416 -> "6.04".
+const qty = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
+
+// How a line's quantity reads on the estimate, based on its unit.
+// A `switch` on a union type works like a C# switch on an enum, and TypeScript checks
+// that every case returns a string.
+export function formatQuantity(quantity: number, unit: QuoteUnit): string {
+  switch (unit) {
+    case 'SqFt':
+      return `${qty.format(quantity)} sq ft`
+    case 'LinFt':
+      return `${qty.format(quantity)} linear ft`
+    case 'Each':
+      return `× ${quantity}`   // counts are whole numbers: "× 1", never "× 1.00"
+    case 'None':
+      return ''                // nothing worth showing (the job minimum)
+  }
 }
