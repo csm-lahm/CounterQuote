@@ -24,16 +24,28 @@
 import type { Layout, Piece } from '../types'
 import { type Box, type Side, SIDES, edgeOf, feetInches, footprint, splitSide } from '../geometry'
 
+// The click handlers are OPTIONAL props (the `?`). The editor passes them, so the
+// drawing is interactive; the print sheet later will pass none, and the same component
+// is read-only. Passing a function as a prop is like passing a callback/delegate:
+// the drawing says "this piece was clicked", and the parent decides what that means.
 interface Props {
   layout: Layout
+  selectedId?: string | null
+  onSelect?: (id: string | null) => void
+  onEdgeClick?: (id: string, side: Side) => void
 }
 
-export default function LayoutDrawing({ layout }: Props) {
+export default function LayoutDrawing({ layout, selectedId, onSelect, onEdgeClick }: Props) {
   const pieces = layout.pieces
   if (pieces.length === 0) {
     // A component can return early, like any function.
-    return <p className="text-sm text-gray-500">Nothing to draw yet.</p>
+    return (
+      <p className="py-16 text-center text-sm text-gray-500">
+        Nothing to draw yet. Add a shape with the buttons above.
+      </p>
+    )
   }
+  const selected = pieces.find((p) => p.id === selectedId)
 
   // ── The viewBox: bounding box of every piece, plus padding ──────────────────
   const boxes = pieces.map(footprint)
@@ -55,6 +67,8 @@ export default function LayoutDrawing({ layout }: Props) {
       className="h-auto w-full"
       role="img"
       aria-label="Countertop layout drawing"
+      // Clicking empty space clears the selection. `?.` calls it only if it was passed.
+      onClick={() => onSelect?.(null)}
     >
       {/* Layer 1: backsplash bands, behind everything */}
       {pieces.map((p) =>
@@ -74,7 +88,24 @@ export default function LayoutDrawing({ layout }: Props) {
       {/* Layer 2: piece fills */}
       {pieces.map((p) => {
         const b = footprint(p)
-        return <rect key={p.id} x={b.x} y={b.y} width={b.w} height={b.h} className="fill-stone" />
+        return (
+          <rect
+            key={p.id}
+            data-piece={p.id}
+            x={b.x}
+            y={b.y}
+            width={b.w}
+            height={b.h}
+            className={onSelect ? 'fill-stone cursor-pointer hover:brightness-95' : 'fill-stone'}
+            onClick={(e) => {
+              // Stop the click from ALSO reaching the <svg> underneath, which would
+              // immediately clear the selection again. Events "bubble" up through
+              // parent elements unless something stops them.
+              e.stopPropagation()
+              onSelect?.(p.id)
+            }}
+          />
+        )
       })}
 
       {/* Layer 3: cutouts (sinks, cooktops, faucet holes) */}
@@ -105,6 +136,51 @@ export default function LayoutDrawing({ layout }: Props) {
           )),
         ),
       )}
+
+      {/* Layer 6: the selection outline, last so it's always on top */}
+      {selected && (
+        <rect
+          x={footprint(selected).x}
+          y={footprint(selected).y}
+          width={footprint(selected).w}
+          height={footprint(selected).h}
+          className="pointer-events-none fill-none stroke-accent"
+          strokeWidth={2.5}
+          strokeDasharray="8 4"
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
+
+      {/*
+        Layer 7: invisible, extra-wide "hit lines" over every exposed edge, so an edge
+        is easy to click. Seams get none: a seam isn't an edge you can change.
+        stroke-transparent draws nothing; hover shows a faint highlight.
+      */}
+      {onEdgeClick &&
+        pieces.map((p) =>
+          SIDES.map((side) =>
+            splitSide(p, side, pieces)
+              .filter((seg) => !seg.seam)
+              .map((seg, i) => (
+                <line
+                  key={`${p.id}-${side}-hit-${i}`}
+                  data-edge={`${p.id}:${side}`}
+                  x1={seg.x1}
+                  y1={seg.y1}
+                  x2={seg.x2}
+                  y2={seg.y2}
+                  className="cursor-pointer stroke-transparent hover:stroke-accent/40"
+                  strokeWidth={14}
+                  vectorEffect="non-scaling-stroke"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onSelect?.(p.id)
+                    onEdgeClick(p.id, side)
+                  }}
+                />
+              )),
+          ),
+        )}
     </svg>
   )
 }
@@ -177,7 +253,7 @@ function Label({ piece, fontSize }: { piece: Piece; fontSize: number }) {
       textAnchor="middle"
       // A rotated piece gets rotated text, so it reads along the stone.
       transform={turned ? `rotate(-90 ${x} ${y})` : undefined}
-      className="fill-ink"
+      className="pointer-events-none fill-ink"
     >
       {/* <tspan> is a line of text; dy moves it down relative to the previous one. */}
       <tspan x={x} dy={-fontSize * 0.2} fontWeight={600}>
@@ -214,7 +290,7 @@ function Cutouts({ piece }: { piece: Piece }) {
 
   // Array.from({ length: n }, (_, i) => ...) is Enumerable.Range(0, n).Select(i => ...).
   return (
-    <g>
+    <g className="pointer-events-none">
       {Array.from({ length: sinks }, (_, i) => {
         const c = place(b, turned, slotCenter(i), depth / 2 + 1)
         const w = turned ? sinkAcross : sinkAlong

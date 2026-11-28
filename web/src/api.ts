@@ -40,11 +40,14 @@ export function getCatalog(): Promise<Catalog> {
   return request<Catalog>('/api/catalog')
 }
 
-export function previewQuote(layout: Layout): Promise<PriceBreakdown> {
+// `signal` is optional: an AbortSignal lets the caller cancel the request mid-flight,
+// exactly like passing a CancellationToken to HttpClient.PostAsync.
+export function previewQuote(layout: Layout, signal?: AbortSignal): Promise<PriceBreakdown> {
   return request<PriceBreakdown>('/api/quotes/preview', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(layout), // JSON.stringify is JsonSerializer.Serialize
+    signal,
   })
 }
 

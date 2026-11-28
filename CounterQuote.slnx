@@ -19,10 +19,14 @@
     <File Path="web/src/geometry.ts" />
     <File Path="web/src/index.css" />
     <File Path="web/src/main.tsx" />
-    <File Path="web/src/samples.ts" />
+    <File Path="web/src/presets.ts" />
+    <File Path="web/src/store.ts" />
     <File Path="web/src/types.ts" />
+    <File Path="web/src/usePreview.ts" />
   </Folder>
   <Folder Name="/web/src/components/">
+    <File Path="web/src/components/Inspector.tsx" />
     <File Path="web/src/components/LayoutDrawing.tsx" />
+    <File Path="web/src/components/QuotePanel.tsx" />
   </Folder>
 </Solution>
