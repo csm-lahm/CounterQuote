@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# CounterQuote: the React build output. `dotnet build` regenerates it from web/.
+src/CounterQuote.Api/wwwroot/

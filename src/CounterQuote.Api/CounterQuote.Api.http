@@ -26,7 +26,7 @@ Content-Type: application/json
   ]
 }
 
-### A material the price book doesn't have (see the TODO in Program.cs)
+### A material the price book doesn't have (expect a 400)
 POST {{host}}/api/quotes/preview
 Content-Type: application/json
 
@@ -90,5 +90,21 @@ Content-Type: application/json
       "x": 0, "y": 66,
       "edges": { "top": "Finished", "right": "Finished", "bottom": "Finished", "left": "Finished" }
     }
+  ]
+}
+
+### Stage 4: a layout with several problems at once. Expect a 400 listing ALL of them.
+# Unknown material, unknown edge profile, a bad rotation, and (once you add the
+# rules) a 900" run, three sinks in 30", and two pieces on top of each other.
+POST {{host}}/api/quotes/preview
+Content-Type: application/json
+
+{
+  "materialId": "onyx",
+  "edgeProfileId": "granite-swirl",
+  "pieces": [
+    { "id": "a", "name": "Back run", "lengthIn": 900, "depthIn": 25.5, "rotation": 45 },
+    { "id": "b", "name": "Vanity", "lengthIn": 30, "depthIn": 22, "x": 10, "y": 5,
+      "cutouts": { "sinks": 3 } }
   ]
 }

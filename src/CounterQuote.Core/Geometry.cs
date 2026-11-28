@@ -78,6 +78,15 @@ public static class Geometry
         SideLength(p, side) - TouchingSegments(p, side, all).Sum(s => s.Length);
 
     /// <summary>
+    /// True when two pieces share AREA. Strict &lt; on purpose: two pieces that only share
+    /// an edge (a.X + a.Width == b.X) don't overlap, because that's a seam, which is valid.
+    /// Overlapping stone would be billed twice, so the validator rejects it.
+    /// </summary>
+    public static bool Overlaps(Piece a, Piece b) =>
+        a.X < b.X + b.Width && b.X < a.X + a.Width &&
+        a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
+
+    /// <summary>
     /// Several neighbors can touch one side, and their stretches can overlap.
     /// Sort and merge them, or a doubly covered stretch gets subtracted twice.
     /// </summary>

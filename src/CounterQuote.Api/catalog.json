@@ -19,5 +19,10 @@
   "jobMinimum": 1500,
   "sinkFee": 350,
   "cooktopFee": 200,
-  "faucetHoleFee": 50
+  "faucetHoleFee": 50,
+  "maxSplashHeightIn": 48,
+  "maxPieceCount": 24,
+  "maxSideLengthIn": 240,
+  "sinkCooktopMinLengthIn": 30,
+  "maxFaucetHolesPerPiece": 5 
 }

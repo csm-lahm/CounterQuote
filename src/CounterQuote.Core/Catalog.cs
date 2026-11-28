@@ -30,7 +30,12 @@ public record Catalog(
     decimal JobMinimum,
     decimal SinkFee,
     decimal CooktopFee,
-    decimal FaucetHoleFee)
+    decimal FaucetHoleFee,
+    decimal MaxSplashHeightIn,
+    decimal MaxPieceCount,
+    decimal MaxSideLengthIn,
+    decimal SinkCooktopMinLengthIn,
+    decimal MaxFaucetHolesPerPiece)
 {
     /// <summary>Looks up a material by id, or null if the price book doesn't have it.</summary>
     public Material? FindMaterial(string id) =>

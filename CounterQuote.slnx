@@ -3,4 +3,21 @@
     <Project Path="src/CounterQuote.Api/CounterQuote.Api.csproj" />
     <Project Path="src/CounterQuote.Core/CounterQuote.Core.csproj" />
   </Folder>
+  <!-- The React app. A solution folder only shows files in Solution Explorer; it isn't
+       built by the solution (the Api csproj builds it). New files need adding here. -->
+  <Folder Name="/web/">
+    <File Path="web/index.html" />
+    <File Path="web/package.json" />
+    <File Path="web/vite.config.ts" />
+    <File Path="web/tsconfig.json" />
+    <File Path="web/tsconfig.app.json" />
+    <File Path="web/tsconfig.node.json" />
+  </Folder>
+  <Folder Name="/web/src/">
+    <File Path="web/src/App.tsx" />
+    <File Path="web/src/api.ts" />
+    <File Path="web/src/index.css" />
+    <File Path="web/src/main.tsx" />
+    <File Path="web/src/types.ts" />
+  </Folder>
 </Solution>

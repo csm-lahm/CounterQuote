@@ -19,4 +19,32 @@
     <None Update="catalog.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!--
+    Build the React app as part of `dotnet build`, so whoever runs this types ONE command.
+    Pass -p:SkipWeb=true to skip both targets (handy for quick backend-only restarts).
+  -->
+  <PropertyGroup>
+    <WebDir>$(MSBuildProjectDirectory)\..\..\web</WebDir>
+  </PropertyGroup>
+
+  <!-- First run only: install the frontend's packages (like `dotnet restore`). -->
+  <Target Name="NpmInstall" BeforeTargets="Build"
+          Condition="'$(SkipWeb)' != 'true' And !Exists('$(WebDir)\node_modules')">
+    <Exec Command="npm ci" WorkingDirectory="$(WebDir)" />
+  </Target>
+
+  <!--
+    Inputs/Outputs make this incremental: MSBuild compares timestamps and skips the
+    target when no frontend file changed since wwwroot/index.html was last written.
+  -->
+  <Target Name="BuildWeb" BeforeTargets="Build" DependsOnTargets="NpmInstall"
+          Condition="'$(SkipWeb)' != 'true'"
+          Inputs="@(WebSource)" Outputs="$(MSBuildProjectDirectory)\wwwroot\index.html">
+    <Exec Command="npm run build" WorkingDirectory="$(WebDir)" />
+  </Target>
+
+  <ItemGroup>
+    <WebSource Include="$(WebDir)\src\**\*;$(WebDir)\index.html;$(WebDir)\package.json;$(WebDir)\vite.config.ts" />
+  </ItemGroup>
+
 </Project>

@@ -19,6 +19,12 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
+// Serve the React app from wwwroot (Vite builds it there).
+// UseDefaultFiles turns a request for "/" into "/index.html"; UseStaticFiles then
+// serves it, plus the JS/CSS files it links to.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -28,19 +34,26 @@ app.MapGet("/api/catalog", (Catalog c) => c);
 
 app.MapPost("/api/quotes/preview", (Layout layout, Catalog c) =>
 {
-    if (c.FindMaterial(layout.MaterialId) == null)
+    // The validator is the gate: check everything first, price only valid layouts.
+    // ValidationProblem is a 400 shaped like { title, errors: { layout: [ ...messages ] } },
+    // the standard ASP.NET shape, so the frontend can show every message at once.
+    var problems = LayoutValidator.Validate(layout, c);
+    if (problems.Count > 0)
     {
-        return Results.Problem("Invalid MaterialId", statusCode: 400);
-    }
-
-    if (c.FindEdgeProfile(layout.EdgeProfileId) == null)
-    {
-        return Results.Problem("Invalid Edge Profile", statusCode: 400);
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["layout"] = problems.ToArray(),
+        });
     }
 
     var breakdown = PricingEngine.Price(layout, c);
 
     return Results.Ok(breakdown);
 });
+
+// LAST: any other URL that isn't a file or an API route gets index.html. Later,
+// when the app has pages like /quotes/12/print, the browser asks the server for that
+// path, and React (not ASP.NET) decides what to show. Without this it would be a 404.
+app.MapFallbackToFile("index.html");
 
 app.Run();
