@@ -38,6 +38,86 @@ public static class PricingEngine
             Quantity: netSqFt,
             Amount: RoundCents(catalog.InstallPerSqFt * netSqFt)));
 
+        // Edges and splash are billed on EXPOSED length, not full side length: where two
+        // pieces meet (the inside corner of an L) is a seam, epoxied flat, never profiled.
+        // Splash has no waste because strips are cut from the same slab's offcuts.
+
+        var finishedIn = 0m;
+        var splashIn = 0m;
+        var sinkCount = 0;
+        var cooktopCount = 0;
+        var faucetCount = 0;
+
+        EdgeProfile edgeProfile = catalog.FindEdgeProfile(layout.EdgeProfileId);
+
+        foreach (var p in layout.Pieces)
+        {
+            foreach (var side in Enum.GetValues<Side>())
+            {
+                switch (p.Edges[side])
+                {
+                    case EdgeType.Finished:
+                        finishedIn += Geometry.ExposedLength(p, side, layout.Pieces);
+                        break;
+                    case EdgeType.Splash:
+                        splashIn += Geometry.ExposedLength(p, side, layout.Pieces);
+                        break;
+                    case EdgeType.Wall:
+                        //no cost
+                        break;
+                }
+            }
+
+            sinkCount += p.Cutouts.Sinks;
+            cooktopCount += p.Cutouts.Cooktops;
+            faucetCount += p.Cutouts.FaucetHoles;
+        }
+
+        if (finishedIn > 0)
+        {
+            lines.Add(new QuoteLine(
+                Key: "edge",
+                Label: $"{edgeProfile.Name} Edge",
+                Quantity: (finishedIn / 12m),
+                Amount: RoundCents((finishedIn / 12m) * edgeProfile.PricePerLf)));
+        }
+
+        if (splashIn > 0)
+        {
+            lines.Add(new QuoteLine(
+                Key: "splash",
+                Label: "Splash",
+                Quantity: (splashIn * layout.SplashHeightIn) / 144m,
+                Amount: RoundCents((splashIn * layout.SplashHeightIn) / 144m * catalog.FindMaterial(layout.MaterialId).PricePerSqFt)));
+        }
+
+        if (sinkCount > 0)
+        {
+            lines.Add(new QuoteLine(
+                Key: "sinks",
+                Label: "Sinks",
+                Quantity: sinkCount,
+                Amount: RoundCents(sinkCount * catalog.SinkFee)));
+        }
+
+        if (cooktopCount > 0)
+        {
+            lines.Add(new QuoteLine(
+                Key: "cooktops",
+                Label: "Cooktops",
+                Quantity: cooktopCount,
+                Amount: RoundCents(cooktopCount * catalog.CooktopFee)));
+        }
+
+        if (faucetCount > 0)
+        {
+            lines.Add(new QuoteLine(
+                Key: "faucets",
+                Label: "Faucets",
+                Quantity: faucetCount,
+                Amount: RoundCents(faucetCount * catalog.FaucetHoleFee)));
+        }
+
         var total = lines.Sum(l => l.Amount);
 
         if (total > 0m && total < catalog.JobMinimum)

@@ -36,3 +36,59 @@ Content-Type: application/json
     { "lengthIn": 120, "depthIn": 25.5 }
   ]
 }
+
+### Stage 3: the worked L-shape. Expected total: $4,980.63
+# Back run: 10 ft along the back wall. Splash on the back and right walls,
+#   finished front and left. One undermount sink and one faucet hole.
+# Return: 6 ft, rotated 90 so it "stands on end" down the right wall.
+#   Its top sits flush against the back run's front edge: that's the seam.
+POST {{host}}/api/quotes/preview
+Content-Type: application/json
+
+{
+  "materialId": "quartz",
+  "edgeProfileId": "bullnose",
+  "splashHeightIn": 4,
+  "pieces": [
+    {
+      "id": "a", "name": "Back run", "lengthIn": 120, "depthIn": 25.5,
+      "x": 0, "y": 0, "rotation": 0,
+      "edges": { "top": "Splash", "right": "Splash", "bottom": "Finished", "left": "Finished" },
+      "cutouts": { "sinks": 1, "faucetHoles": 1 }
+    },
+    {
+      "id": "b", "name": "Return", "lengthIn": 72, "depthIn": 25.5,
+      "x": 94.5, "y": 25.5, "rotation": 90,
+      "edges": { "top": "Wall", "right": "Splash", "bottom": "Finished", "left": "Finished" },
+      "cutouts": { "cooktops": 1 }
+    }
+  ]
+}
+
+### Stage 3: the same L plus a 6 x 3 ft island, all edges finished. Expected total: $7,095.63
+POST {{host}}/api/quotes/preview
+Content-Type: application/json
+
+{
+  "materialId": "quartz",
+  "edgeProfileId": "bullnose",
+  "pieces": [
+    {
+      "id": "a", "name": "Back run", "lengthIn": 120, "depthIn": 25.5,
+      "x": 0, "y": 0,
+      "edges": { "top": "Splash", "right": "Splash", "bottom": "Finished", "left": "Finished" },
+      "cutouts": { "sinks": 1, "faucetHoles": 1 }
+    },
+    {
+      "id": "b", "name": "Return", "lengthIn": 72, "depthIn": 25.5,
+      "x": 94.5, "y": 25.5, "rotation": 90,
+      "edges": { "top": "Wall", "right": "Splash", "bottom": "Finished", "left": "Finished" },
+      "cutouts": { "cooktops": 1 }
+    },
+    {
+      "id": "c", "name": "Island", "lengthIn": 72, "depthIn": 36,
+      "x": 0, "y": 66,
+      "edges": { "top": "Finished", "right": "Finished", "bottom": "Finished", "left": "Finished" }
+    }
+  ]
+}

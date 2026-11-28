@@ -7,8 +7,17 @@
     { "id": "marble",        "name": "Marble",        "pricePerSqFt": 95 },
     { "id": "quartzite",     "name": "Quartzite",     "pricePerSqFt": 105 }
   ],
+  "edgeProfiles": [
+    { "id": "eased",    "name": "Eased",    "pricePerLf": 0 },
+    { "id": "bevel",    "name": "Bevel",    "pricePerLf": 12 },
+    { "id": "bullnose", "name": "Bullnose", "pricePerLf": 20 },
+    { "id": "ogee",     "name": "Ogee",     "pricePerLf": 35 }
+  ],
   "wastePct": 0.10,
   "templatingFee": 250,
   "installPerSqFt": 15,
-  "jobMinimum": 1500
+  "jobMinimum": 1500,
+  "sinkFee": 350,
+  "cooktopFee": 200,
+  "faucetHoleFee": 50
 }
